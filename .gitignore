@@ -6,4 +6,5 @@ __pycache__/
 df_report/*.html
 config/environment.yaml
 test_report/
+tests/_scratch/
 .idea/
