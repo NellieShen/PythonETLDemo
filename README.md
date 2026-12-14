@@ -1,8 +1,7 @@
 # ETL Source-to-Target Validation (Python, pandas, PyTest)
 
 Automated checks that compare a **source CSV file** and **source database table** against a
-**target MySQL table**, report the differences in HTML, and run basic data-quality checks
-(row counts, duplicate keys, nulls). Built with [pandas](https://pandas.pydata.org/),
+**target MySQL table**, and report the differences in HTML. Built with [pandas](https://pandas.pydata.org/),
 [datacompy](https://capitalone.github.io/datacompy/), and [pytest](https://docs.pytest.org/).
 
 ```
@@ -15,15 +14,14 @@ MySQL (query from data.yaml) ─────┘
 
 The seed data contains deliberate defects, so you can see the tests catch them:
 
-| Defect in `departments_target_table`  | Caught by                                                  |
-|---------------------------------------|------------------------------------------------------------|
-| `d001` status is `Unknown` (source is Active) | `test_phase2_source_to_target`                      |
-| `d002` and `d004` names differ from the source | `test_phase2_source_to_target`                     |
-| `d007` loaded twice (duplicate key)   | `test_no_duplicate_keys_in_target`, `test_phase2_source_to_target` |
-| `d008` missing from the target        | `test_phase2_source_to_target`                             |
+| Defect in `departments_target_table`           | How it shows up in the `test_phase2_source_to_target` report |
+|------------------------------------------------|--------------------------------------------------------------|
+| `d001` status is `Unknown` (source is Active)  | unequal value in `status`                                    |
+| `d002` and `d004` names differ from the source | unequal values in `dept_name`                                |
+| `d007` loaded twice (duplicate key)            | extra row only in the target; "duplicates on match values: Yes" |
+| `d008` missing from the target                 | row only in the source                                       |
 
-Row counts are 9 vs 9, so `test_row_count_source_vs_target` passes even though the data is wrong.
-That is the point of comparing values and keys, not just counts.
+Both tables have 9 rows, so a row count alone would not catch these defects. Comparing values and keys does.
 
 ## Expected results (with the demo seed data)
 
@@ -32,9 +30,6 @@ That is the point of comparing values and keys, not just counts.
 | `test_etl_department`                  | Pass     | CSV matches `departments_simple_target`              |
 | `test_phase1_csv_to_source_table`      | Pass     | CSV matches `departments_source_table`               |
 | `test_phase2_source_to_target`         | **Fail** | name, status, duplicate, and missing-row defects     |
-| `test_row_count_source_vs_target`      | Pass     | 9 rows on both sides                                 |
-| `test_no_duplicate_keys_in_target`     | **Fail** | `d007` appears twice                                 |
-| `test_no_nulls_in_key_columns`         | Pass     | no nulls in `dept_no` / `dept_name`                  |
 
 ## Project structure
 
@@ -50,14 +45,13 @@ That is the point of comparing values and keys, not just counts.
 │   ├── csv_reader.py           #   read CSV, rename columns, map coded values
 │   ├── db_connection.py        #   MySQL connection, run query, return DataFrame
 │   ├── df_compare.py           #   datacompy comparison + HTML report + fail summary
-│   ├── dq_checks.py            #   row count, duplicate key, and null checks
 │   ├── input_data.py           #   input_data_dict(data)
 │   └── yaml_reader.py          #   read_yaml(path) -> dict
 ├── df_report/                  # datacompy comparison reports (generated)
 ├── test_report/                # pytest HTML reports (generated)
 └── tests/
     ├── ETL_Department/                      # CSV -> target table
-    └── ETL_Department_E2E/                  # CSV -> source table -> target table, plus data-quality checks
+    └── ETL_Department_E2E/                  # CSV -> source table -> target table
 ```
 
 ## Setup
@@ -118,8 +112,7 @@ and a report is written even when the comparison fails. `test_report/` files are
 what you ran (a test file, a test folder, or `pytest_report.html` for everything).
 
 A failed comparison prints a short summary in the console: rows only in the source, rows only in
-the target, columns with unequal values, and the path of the datacompy report. Duplicate keys are
-reported by `test_no_duplicate_keys_in_target`.
+the target, columns with unequal values, and the path of the datacompy report.
 
 ## How a comparison test works
 
