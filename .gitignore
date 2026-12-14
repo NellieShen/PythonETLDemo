@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+df_report/*.html
+config/environment.yaml
+test_report/

@@ -1,0 +1,13 @@
+# Copy this file to environment.yaml and fill in the real values.
+
+environments:
+  dev:
+    host: localhost
+    user: your_user
+    password: "your_password"
+    database: employees
+  qa:
+    host: localhost
+    user: your_user
+    password: "your_password"
+    database: employees
