@@ -3,8 +3,8 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .env
-df_report/*.html
+#df_report/*.html
 config/environment.yaml
-test_report/
+#test_report/
 tests/_scratch/
 .idea/
